@@ -91,4 +91,58 @@ button.secundario {
   border-bottom: 1px solid var(--borde);
 }
 
-.contenido { padding: 1.5rem 1.25rem; }
+.contenido { padding: 1.5rem 1.25rem; max-width: 64rem; }
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: 1rem;
+}
+.pestanas button {
+  background: transparent;
+  color: var(--tenue);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+}
+.pestanas button.activa {
+  color: var(--texto);
+  border-bottom-color: var(--primario);
+  font-weight: 600;
+}
+
+h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+.bloque:first-child h2 { margin-top: 0; }
+.sub + table, p.sub { margin-bottom: 0.75rem; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+}
+th, td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--borde);
+}
+th { font-size: 0.85rem; color: var(--tenue); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+input.celda, select {
+  font: inherit;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto);
+}
+input.celda:hover, select:hover { border-color: var(--borde); }
+input.celda:focus, select:focus { border-color: var(--primario); outline: none; background: var(--fondo); }
+select option { background: var(--superficie); }

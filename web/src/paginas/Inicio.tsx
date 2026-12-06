@@ -1,11 +1,11 @@
 import { supabase, type Perfil } from '../supabase'
+import { Inventario } from './Inventario'
 
 const NOMBRE_ROL: Record<Perfil['rol'], string> = {
   admin_sistema: 'Administrador del sistema',
   admin_edificio: 'Administrador del edificio',
 }
 
-// Pantalla vacía de la fase 0. Aquí irán residentes, altas, eventos, etc.
 export function Inicio({ perfil }: { perfil: Perfil }) {
   return (
     <>
@@ -19,7 +19,7 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
         </span>
       </header>
       <main className="contenido">
-        <p className="sub">Fase 0: todavía no hay pantallas.</p>
+        <Inventario perfil={perfil} />
       </main>
     </>
   )
