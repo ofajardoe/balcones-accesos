@@ -22,6 +22,8 @@ Se hace en el edificio con el portátil Toshiba. Solo lecturas y TEST3; respalda
 la carpeta sac3601 antes de cada prueba. Las capturas nunca se suben (van en datos/).
 Criterio para pasar: un script repite una lectura (estado, lista de usuarios) y da
 la misma respuesta que el programa original.
+Guía y escenarios: docs/fase1-capturas.md · herramientas: tools/fase1/
+(capturar_serial.py solo escucha, nunca escribe en el puerto).
 
 ## Fase 0 (terminada el 2026-12-06)
 - Migraciones en supabase/migrations: se aplican a mano en el SQL Editor (la
