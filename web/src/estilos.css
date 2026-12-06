@@ -166,7 +166,7 @@ th { font-size: 0.85rem; color: var(--tenue); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-input.celda, select {
+input.celda, td select {
   font: inherit;
   width: 100%;
   padding: 0.3rem 0.5rem;
@@ -175,6 +175,53 @@ input.celda, select {
   background: transparent;
   color: var(--texto);
 }
-input.celda:hover, select:hover { border-color: var(--borde); }
-input.celda:focus, select:focus { border-color: var(--primario); outline: none; background: var(--fondo); }
+input.celda:hover, td select:hover { border-color: var(--borde); }
+input.celda:focus, td select:focus { border-color: var(--primario); outline: none; background: var(--fondo); }
 select option { background: var(--superficie); }
+
+select {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  color: var(--texto);
+}
+.menu { flex-wrap: wrap; }
+.fila-titulo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+a.boton {
+  display: inline-block; text-decoration: none; font-weight: 600; padding: 0.65rem 1rem;
+  border-radius: 8px; background: var(--primario); color: #fff;
+}
+.filtros { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.filtros input { flex: 1; min-width: 14rem; }
+label.casilla { display: inline-flex; flex-direction: row; align-items: center; gap: 0.4rem; font-weight: 400; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.acciones button.secundario { margin-left: 0; }
+.aviso.peligro { border-color: var(--error); }
+button.peligro { background: var(--error); }
+.resultados { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }
+.pasos { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; counter-reset: paso; }
+.pasos li {
+  counter-increment: paso; padding: 0.3rem 0.75rem; border-radius: 999px;
+  border: 1px solid var(--borde); color: var(--tenue); font-size: 0.9rem;
+}
+.pasos li::before { content: counter(paso) '. '; }
+.pasos li.actual { border-color: var(--primario); color: var(--texto); font-weight: 600; }
+.pasos li.hecho { color: var(--exito); }
+.formulario {
+  display: grid; gap: 1rem; max-width: 32rem; padding: 1.25rem;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 8px;
+}
+.formulario p { margin: 0; }
+.desplazable { overflow-x: auto; }
+table.matriz td, table.matriz th { padding: 0.4rem 0.5rem; white-space: nowrap; }
+.centro-txt { text-align: center; }
+tr.tenue td { color: var(--tenue); }
+tr.clicable { cursor: pointer; }
+pre.detalle {
+  margin: 0.5rem 0 0; padding: 0.5rem; max-width: 36rem; overflow-x: auto;
+  background: var(--fondo); border-radius: 6px; font-size: 0.8rem; color: var(--texto);
+}
+code { font-size: 0.9em; }
+.campo { display: grid; gap: 0.35rem; }

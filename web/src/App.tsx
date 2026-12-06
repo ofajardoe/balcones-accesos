@@ -5,6 +5,11 @@ import { Ingreso } from './paginas/Ingreso'
 import { Inicio } from './paginas/Inicio'
 import { Inventario } from './paginas/Inventario'
 import { Puente } from './paginas/Puente'
+import { Residentes } from './paginas/Residentes'
+import { Alta } from './paginas/Alta'
+import { Estado } from './paginas/Estado'
+import { Eventos } from './paginas/Eventos'
+import { Bitacora } from './paginas/Bitacora'
 
 // Rutas con # (HashRouter) porque GitHub Pages no reescribe rutas.
 export function App() {
@@ -15,6 +20,11 @@ export function App() {
           <Route path="/ingreso" element={<Ingreso />} />
           <Route element={<Protegida />}>
             <Route path="/" element={<ConPerfil pagina={Inventario} />} />
+            <Route path="/residentes" element={<ConPerfil pagina={Residentes} />} />
+            <Route path="/alta" element={<ConPerfil pagina={Alta} />} />
+            <Route path="/estado" element={<ConPerfil pagina={Estado} />} />
+            <Route path="/eventos" element={<ConPerfil pagina={Eventos} />} />
+            <Route path="/bitacora" element={<ConPerfil pagina={Bitacora} />} />
             <Route path="/puente" element={<ConPerfil pagina={Puente} />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

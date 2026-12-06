@@ -22,6 +22,11 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
       <header className="barra">
         <strong>Balcones – Accesos</strong>
         <nav className="menu">
+          <NavLink to="/residentes">Residentes</NavLink>
+          <NavLink to="/alta">Nuevo</NavLink>
+          <NavLink to="/estado">Estado</NavLink>
+          <NavLink to="/eventos">Eventos</NavLink>
+          <NavLink to="/bitacora">Bitácora</NavLink>
           <NavLink to="/" end>Inventario</NavLink>
           <NavLink to="/puente">
             <span className={`punto ${estado.tipo === 'conectado' ? 'encendido' : ''}`} aria-hidden="true" />

@@ -30,14 +30,31 @@ type Pendiente = {
   temporizador: ReturnType<typeof setTimeout>
 }
 
+export interface OpcionesCliente {
+  crearSocket?: (url: string) => WebSocket // para pruebas fuera del navegador
+  almacen?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+  url?: string
+}
+
 export class ClientePuente {
   private ws: WebSocket | null = null
   private siguienteId = 1
   private pendientes = new Map<number, Pendiente>()
   private hola: { version: string; modo: 'simulador' | 'real' } | null = null
+  private crearSocket: (url: string) => WebSocket
+  private almacen: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+  private url: string
   estado: EstadoPuente = { tipo: 'desconectado' }
 
-  constructor(private alCambiar: (e: EstadoPuente) => void) {}
+  constructor(private alCambiar: (e: EstadoPuente) => void, opciones: OpcionesCliente = {}) {
+    this.crearSocket = opciones.crearSocket ?? ((u) => new WebSocket(u))
+    this.almacen = opciones.almacen ?? localStorage
+    this.url = opciones.url ?? URL_PUENTE
+  }
+
+  get modo(): 'simulador' | 'real' | null {
+    return this.estado.tipo === 'conectado' ? this.estado.modo : null
+  }
 
   private poner(estado: EstadoPuente) {
     this.estado = estado
@@ -49,7 +66,7 @@ export class ClientePuente {
     this.poner({ tipo: 'conectando' })
     let ws: WebSocket
     try {
-      ws = new WebSocket(URL_PUENTE)
+      ws = this.crearSocket(this.url)
     } catch {
       this.poner({ tipo: 'desconectado', motivo: 'El navegador no permitió conectar con el puente.' })
       return
@@ -103,7 +120,7 @@ export class ClientePuente {
   }
 
   private async autenticar() {
-    const token = localStorage.getItem(CLAVE_TOKEN)
+    const token = this.almacen.getItem(CLAVE_TOKEN)
     if (!token) {
       this.poner({ tipo: 'emparejar' })
       return
@@ -112,7 +129,7 @@ export class ClientePuente {
       await this.enviar('autenticar', { token })
       this.listo()
     } catch {
-      localStorage.removeItem(CLAVE_TOKEN)
+      this.almacen.removeItem(CLAVE_TOKEN)
       this.poner({ tipo: 'emparejar', error: 'El puente no reconoce este navegador. Escribe el código.' })
     }
   }
@@ -120,7 +137,7 @@ export class ClientePuente {
   async emparejar(codigo: string) {
     try {
       const r = (await this.enviar('emparejar', { codigo: codigo.replace(/\s/g, '') })) as { token: string }
-      localStorage.setItem(CLAVE_TOKEN, r.token)
+      this.almacen.setItem(CLAVE_TOKEN, r.token)
       this.listo()
     } catch (e) {
       this.poner({ tipo: 'emparejar', error: e instanceof Error ? e.message : 'No se pudo emparejar' })
