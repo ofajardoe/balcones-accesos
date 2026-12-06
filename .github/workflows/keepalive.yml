@@ -25,7 +25,6 @@ jobs:
           respuesta=$(curl -sS --fail-with-body --retry 3 --retry-delay 10 \
             -X POST "$URL/rest/v1/rpc/ping" \
             -H "apikey: $CLAVE" \
-            -H "Authorization: Bearer $CLAVE" \
             -H "Content-Type: application/json" \
             -d '{}')
           echo "Supabase respondió: $respuesta"
