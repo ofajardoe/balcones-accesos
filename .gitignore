@@ -10,3 +10,5 @@ dist/
 __pycache__/
 *.exe
 *.tsbuildinfo
+*.pcap
+*.pcapng
