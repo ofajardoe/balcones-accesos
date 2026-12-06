@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, type Perfil } from '../supabase'
+import { Autoridades } from './Autoridades'
 
 interface Apartamento {
   id: number
@@ -47,6 +48,7 @@ const PESTANAS = [
   { id: 'apartamentos', titulo: 'Apartamentos y personas' },
   { id: 'lectores', titulo: 'Lectores' },
   { id: 'controladoras', titulo: 'Controladoras y puertas' },
+  { id: 'autoridades', titulo: 'Autoridades' },
 ] as const
 type Pestana = (typeof PESTANAS)[number]['id']
 
@@ -133,6 +135,7 @@ export function Inventario({ perfil }: { perfil: Perfil }) {
       {datos && pestana === 'controladoras' && (
         <TablaControladoras datos={datos} puedeEditar={puedeEditar} guardar={guardar} />
       )}
+      {datos && pestana === 'autoridades' && <Autoridades puedeEditar={puedeEditar} />}
     </section>
   )
 }
@@ -301,7 +304,7 @@ function TablaControladoras({
 }
 
 // Celda de texto que se guarda al salir del campo o con Enter (Esc cancela).
-function Texto({
+export function Texto({
   valor,
   editable,
   etiqueta,
