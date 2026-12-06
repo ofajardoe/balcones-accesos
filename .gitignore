@@ -1,0 +1,12 @@
+.env*
+!.env.example
+*.db
+*.mdb
+*.sqlite
+docs-privados/
+datos/
+node_modules/
+dist/
+__pycache__/
+*.exe
+*.tsbuildinfo
