@@ -7,6 +7,7 @@
   --borde: #d7dbe2;
   --primario: #1f5fbf;
   --error: #b42318;
+  --exito: #157f3b;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.5;
@@ -23,6 +24,7 @@
     --borde: #313846;
     --primario: #6ea3ff;
     --error: #ff8a80;
+    --exito: #6fd58f;
   }
 }
 
@@ -92,6 +94,36 @@ button.secundario {
 }
 
 .contenido { padding: 1.5rem 1.25rem; max-width: 64rem; }
+
+.menu { display: flex; gap: 0.25rem; flex: 1; margin-left: 1.5rem; }
+.menu a {
+  color: var(--tenue);
+  text-decoration: none;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.menu a:hover { color: var(--texto); }
+.menu a.active { color: var(--texto); background: var(--fondo); font-weight: 600; }
+.punto { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--tenue); }
+.punto.encendido { background: var(--exito); }
+
+.pila { display: grid; gap: 1rem; }
+.pila h2 { margin: 0; }
+.aviso {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  margin: 0;
+}
+.aviso p { margin: 0; }
+.exito { color: var(--exito); }
 
 .pestanas {
   display: flex;
