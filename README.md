@@ -12,6 +12,7 @@ de un edificio residencial. Publicada en GitHub Pages, con datos en Supabase.
 | Carpeta | Contenido |
 | --- | --- |
 | `web/` | App React + Vite + TypeScript |
+| `bridge/` | Programa puente en Python (hoy, con simulador) — ver [bridge/README.md](bridge/README.md) |
 | `supabase/migrations/` | Tablas, seguridad por fila (RLS) y `ping()` |
 | `.github/workflows/` | Despliegue a Pages y keep-alive diario de Supabase |
 

@@ -1,0 +1,10 @@
+{
+  "_nota": "Copia este archivo como config.local.json con los datos reales. config.local.json nunca se sube.",
+  "lectores": [1, 2, 3, 4, 5, 6, 7, 8],
+  "controladoras": [
+    { "serie": "SIM-A", "ip": "0.0.0.0", "puerto": 8000 },
+    { "serie": "SIM-B", "ip": "0.0.0.0", "puerto": 8000 }
+  ],
+  "puerto_serial": "COM3",
+  "escrituras_permitidas": []
+}

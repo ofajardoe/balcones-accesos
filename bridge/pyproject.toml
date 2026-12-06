@@ -1,0 +1,20 @@
+[project]
+name = "balcones-puente"
+version = "0.1.0"
+description = "Programa puente entre la app de accesos y los aparatos del edificio"
+requires-python = ">=3.12"
+dependencies = ["websockets>=14,<18"]
+
+[project.optional-dependencies]
+pruebas = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["puente"]
