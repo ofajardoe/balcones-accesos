@@ -198,7 +198,91 @@ def mensajes_serial(ruta: Path) -> List[Mensaje]:
 def cargar(ruta: Path, puerto: Optional[int]) -> List[Mensaje]:
     if ruta.suffix.lower() == ".jsonl":
         return mensajes_serial(ruta)
+    if ruta.suffix.lower() == ".pcap" and _enlace_de(ruta.read_bytes()) == ENLACE_USBPCAP:
+        return mensajes_usbpcap(ruta)
     return mensajes_tcp(ruta, puerto)
+
+
+# ---------------------------------------------------------------- USBPcap (serial por adaptador USB)
+
+ENLACE_USBPCAP = 249
+LARGO_TRAMA = 26  # tramas observadas de SAC 3601: 26 bytes en ambos sentidos
+
+
+def _enlace_de(contenido: bytes) -> Optional[int]:
+    if contenido[:4] == b"\x0a\x0d\x0d\x0a":
+        return None
+    try:
+        return next(iter(_leer_pcap(contenido)))[1]
+    except (StopIteration, ValueError):
+        return None
+
+
+def mensajes_usbpcap(ruta: Path) -> List[Mensaje]:
+    """Bytes que van y vienen por un adaptador USB-serie capturado con USBPcap.
+
+    Solo cuenta transferencias en bloque (bulk) con datos: la salida (endpoint OUT,
+    lo que envía el PC) y la entrada (endpoint IN, lo que contesta el aparato). El
+    adaptador entrega las respuestas byte a byte, así que se agrupan: todo lo que
+    llega entre dos envíos del PC es un solo mensaje.
+    """
+    mensajes: List[Mensaje] = []
+    t0 = None
+    for t, enlace, paquete in _leer_pcap(ruta.read_bytes()):
+        if enlace != ENLACE_USBPCAP or len(paquete) < 27:
+            continue
+        cab, _irp, _estado, _funcion, info, _bus, _disp, endpoint, transferencia, _largo = struct.unpack(
+            "<HQIHBHHBBI", paquete[:27]
+        )
+        datos = paquete[cab:]
+        if transferencia != 3 or not datos:  # 3 = bulk
+            continue
+        saliente = not endpoint & 0x80
+        # La salida trae los datos en la petición (info 0); la entrada, en la respuesta (info 1).
+        if saliente != (info == 0):
+            continue
+        if t0 is None:
+            t0 = t
+        direccion = "PC → lector" if saliente else "lector → PC"
+        ultimo = mensajes[-1] if mensajes else None
+        if not saliente and ultimo and ultimo.direccion == direccion:
+            ultimo.datos += datos
+            ultimo.segmentos += 1
+        else:
+            mensajes.append(Mensaje(len(mensajes) + 1, t - t0, direccion, datos))
+    return mensajes
+
+
+def suma_trama(trama: bytes) -> int:
+    return sum(trama[:-2]) & 0xFFFF
+
+
+def tramas_de(datos: bytes) -> List[bytes]:
+    """Parte un mensaje en tramas de 26 bytes si cuadra; si no, lo devuelve entero."""
+    if len(datos) % LARGO_TRAMA == 0 and datos[:2] in (b"\x55\xaa", b"\xaa\x55"):
+        return [datos[i:i + LARGO_TRAMA] for i in range(0, len(datos), LARGO_TRAMA)]
+    return [datos]
+
+
+def descripcion_trama(trama: bytes) -> str:
+    if len(trama) != LARGO_TRAMA or trama[:2] not in (b"\x55\xaa", b"\xaa\x55"):
+        return "(no tiene la forma de trama de 26 bytes)"
+    origen = "petición" if trama[:2] == b"\x55\xaa" else "respuesta"
+    disp = struct.unpack("<H", trama[2:4])[0]
+    orden = struct.unpack("<H", trama[4:6])[0]
+    recibida = struct.unpack("<H", trama[-2:])[0]
+    suma = "suma ok" if recibida == suma_trama(trama) else f"SUMA MAL (esperada {suma_trama(trama):04x})"
+    return f"{origen}  aparato={disp}  orden=0x{orden:04x}  datos={trama[6:-2].hex(' ')}  {suma}"
+
+
+def mostrar_usb(mensajes: List[Mensaje]) -> None:
+    for m in mensajes:
+        extra = f" · {m.segmentos} segmentos" if m.segmentos > 1 else ""
+        print(f"#{m.n}  {m.t:9.3f} s  {m.direccion}  [{len(m.datos)} bytes{extra}]")
+        for trama in tramas_de(m.datos):
+            print("    " + trama.hex(" "))
+            print("    → " + descripcion_trama(trama))
+    print(f"\n{len(mensajes)} mensajes")
 
 
 # ---------------------------------------------------------------- presentación
@@ -317,6 +401,9 @@ def principal(argv: Optional[List[str]] = None) -> int:
     s = sub.add_parser("serial", help="tramas de una captura de capturar_serial.py")
     s.add_argument("archivo", type=Path)
 
+    u = sub.add_parser("usb", help="bytes de un adaptador USB-serie capturado con USBPcap")
+    u.add_argument("archivo", type=Path)
+
     b = sub.add_parser("buscar", help="dónde aparece un número en las capturas")
     b.add_argument("rutas", type=Path, nargs="+")
     b.add_argument("--valor", type=int, required=True)
@@ -332,6 +419,8 @@ def principal(argv: Optional[List[str]] = None) -> int:
         mostrar(mensajes_tcp(args.archivo, args.puerto))
     elif args.comando == "serial":
         mostrar(mensajes_serial(args.archivo))
+    elif args.comando == "usb":
+        mostrar_usb(mensajes_usbpcap(args.archivo))
     elif args.comando == "buscar":
         buscar(args.rutas, args.valor, args.puerto)
     else:

@@ -48,6 +48,27 @@ línea, así que basta con **conectar el adaptador USB‑RS485 en paralelo**:
 
 > El adaptador **solo escucha**: `capturar_serial.py` nunca escribe en el puerto.
 
+### Si el PC ya usa un adaptador USB‑RS232 con conversor a RS485
+
+Es el caso real del edificio: SAC 3601 habla con los lectores por un adaptador
+USB‑serie (RS232) más un conversor RS485, y **no hay un segundo adaptador** para
+escuchar en paralelo. Además RS485 es maestro‑esclavos: los lectores solo hablan
+cuando SAC 3601 pregunta, así que un adaptador que solo escucha ve silencio si
+SAC 3601 no está corriendo. En ese caso se captura el USB del propio adaptador:
+
+1. Instalar **USBPcap** (usbpcap.desowin.org) y reiniciar. En Windows 7 hace falta
+   la actualización KB4474419 (firmas SHA‑2) si el controlador no arranca.
+   Comprobar con `sc query USBPcap` (debe decir `RUNNING`).
+2. Abrir cmd **como administrador**: `cd "C:\Program Files\USBPcap"` y
+   `USBPcapCMD.exe`. Elegir el filtro donde cuelga el adaptador (aparece como
+   "USB‑to‑Serial Comm Port"), escribir el nombre del `.pcap` y hacer la acción.
+   Parar con Ctrl+C.
+3. Analizar con `python analizar.py usb captura.pcap`: muestra las tramas que
+   envía el PC y las que contestan los lectores, y comprueba la suma de control.
+
+Solo graba lo que pasa por ese puerto USB: no escribas contraseñas con un teclado
+USB en el mismo concentrador mientras captura.
+
 Alternativa sin adaptador: un monitor de puerto serial por software en el
 Toshiba (por ejemplo, el par com0com + hub4com en modo "tee"). Es más
 complicado de montar; usarlo solo si no hay cómo conectar el adaptador.

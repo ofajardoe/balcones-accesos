@@ -121,3 +121,49 @@ def test_comparar(tmp_path, capsys):
     salida = capsys.readouterr().out
     assert "#1 PC → aparato [5]: idénticos" in salida
     assert "6: 01→07" in salida
+
+
+# ---------------------------------------------------------------- USBPcap
+
+
+def _paquete_usb(t: float, endpoint: int, info: int, datos: bytes, transferencia: int = 3) -> bytes:
+    cab = struct.pack("<HQIHBHHBBI", 27, 1, 0, 0, info, 1, 1, endpoint, transferencia, len(datos))
+    cuerpo = cab + datos
+    seg = int(t)
+    return struct.pack("<IIII", seg, int((t - seg) * 1e6), len(cuerpo), len(cuerpo)) + cuerpo
+
+
+def _trama(origen: bytes, disp: int, orden: int, datos: bytes = b"") -> bytes:
+    cuerpo = origen + struct.pack("<HH", disp, orden) + datos.ljust(18, b"\x00")
+    return cuerpo + struct.pack("<H", sum(cuerpo) & 0xFFFF)
+
+
+def test_usbpcap_agrupa_respuesta_y_comprueba_suma(tmp_path):
+    peticion = _trama(b"\x55\xaa", 1, 0x0251)
+    respuesta = _trama(b"\xaa\x55", 1, 0x0251, b"\x04")
+    cabecera = b"\xd4\xc3\xb2\xa1" + struct.pack("<HHiIII", 2, 4, 0, 0, 65535, analizar.ENLACE_USBPCAP)
+    paquetes = [
+        _paquete_usb(1.0, 0x02, 0, peticion),             # el PC envía la petición
+        _paquete_usb(1.0, 0x02, 1, b""),                  # su confirmación: sin datos, se ignora
+        _paquete_usb(1.1, 0x83, 1, b""),                  # sondeo vacío del adaptador
+        _paquete_usb(1.2, 0x83, 1, respuesta[:1]),        # la respuesta llega byte a byte
+        _paquete_usb(1.2, 0x83, 1, respuesta[1:]),
+        _paquete_usb(1.3, 0x00, 1, b"\x01\x02", 2),       # transferencia de control: se ignora
+    ]
+    archivo = tmp_path / "usb.pcap"
+    archivo.write_bytes(cabecera + b"".join(paquetes))
+
+    mensajes = analizar.mensajes_usbpcap(archivo)
+    assert [m.direccion for m in mensajes] == ["PC → lector", "lector → PC"]
+    assert mensajes[0].datos == peticion
+    assert mensajes[1].datos == respuesta
+    assert "suma ok" in analizar.descripcion_trama(mensajes[1].datos)
+    assert "orden=0x0251" in analizar.descripcion_trama(mensajes[0].datos)
+    # cargar() reconoce el formato por su tipo de enlace
+    assert analizar.cargar(archivo, None)[0].datos == peticion
+
+
+def test_usbpcap_detecta_suma_mala():
+    trama = bytearray(_trama(b"\x55\xaa", 1, 0x0251))
+    trama[-1] ^= 0xFF
+    assert "SUMA MAL" in analizar.descripcion_trama(bytes(trama))
